@@ -1,6 +1,7 @@
 import os, re, subprocess
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 app = FastAPI()
@@ -12,7 +13,7 @@ class Req(BaseModel):
     command: str
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def status():
     return {"status": "ok"}
 
@@ -36,3 +37,8 @@ def deploy(req: Req):
         raise HTTPException(500, "Deploy হয়নি: " + err.strip()[-1500:])
     url = re.search(r"https://[\w.-]+\.modal\.run", r.stdout)
     return {"url": url[0] if url else None}
+
+
+@app.get("/site", response_class=HTMLResponse)
+def site():
+    return '<meta charset="utf-8"><h1>আমার সাইট চালু হয়েছে!</h1>'
