@@ -31,6 +31,8 @@ def deploy(req: Req):
     except subprocess.TimeoutExpired:
         raise HTTPException(504, "Deploy হতে বেশি সময় লাগছে")
     if r.returncode != 0:
-        raise HTTPException(500, "Deploy হয়নি। Token আর Modal অ্যাকাউন্ট দেখুন")
+        err = (r.stderr + "\n" + r.stdout).replace(sec[1], "***").replace(tid[1], "***")
+        print(err, flush=True)
+        raise HTTPException(500, "Deploy হয়নি: " + err.strip()[-1500:])
     url = re.search(r"https://[\w.-]+\.modal\.run", r.stdout)
     return {"url": url[0] if url else None}
